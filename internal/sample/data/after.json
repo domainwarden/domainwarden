@@ -1,0 +1,9 @@
+{
+  "domain": "example.org",
+  "taken_at": "2026-12-02T08:00:00Z",
+  "records": {
+    "name servers": {"values": ["ns1.unknown-host.example", "ns2.unknown-host.example"]},
+    "addresses": {"values": ["203.0.113.77"]},
+    "stellar.toml": {"error": "the site answered 503 Service Unavailable"}
+  }
+}

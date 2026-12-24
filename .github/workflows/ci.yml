@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+
+  # Reads the real records of stellar.org twice. It runs only on main, so an
+  # outage elsewhere never blocks a contributor's pull request.
+  live:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go build -o /tmp/domainwarden ./cmd/domainwarden
+      - name: The first visit reads all three records
+        run: |
+          /tmp/domainwarden check --dir /tmp/history stellar.org
+          cat /tmp/history/stellar.org/*.json
+          test "$(grep -c '"values"' /tmp/history/stellar.org/*.json)" -eq 3
+      - name: The name servers are the same a moment later
+        run: |
+          sleep 2
+          /tmp/domainwarden check --dir /tmp/history stellar.org | tee second.txt || true
+          ! grep -q 'urgent' second.txt

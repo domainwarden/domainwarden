@@ -1,0 +1,12 @@
+# Public websites of well-known Stellar projects, one on each line.
+# Being on this list says nothing good or bad about a project.
+stellar.org
+lobstr.co
+stellar.expert
+stellarx.com
+aqua.network
+soroswap.finance
+blend.capital
+ultrastellar.com
+freighter.app
+circle.com

@@ -1,0 +1,9 @@
+{
+  "domain": "example.org",
+  "taken_at": "2026-12-01T08:00:00Z",
+  "records": {
+    "name servers": {"values": ["ns1.example-host.net", "ns2.example-host.net"]},
+    "addresses": {"values": ["192.0.2.10", "192.0.2.11"]},
+    "stellar.toml": {"values": ["sha256:1f6b3c8f0a4e5d2c7b9a8e6f4d3c2b1a0f9e8d7c6b5a49382716059483726150"]}
+  }
+}

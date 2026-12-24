@@ -2,13 +2,13 @@
 
 **Notices when the web address of a Stellar project changes in a way that could mean it was hijacked.**
 
-![Status](https://img.shields.io/badge/status-design%20stage-orange.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+![Status](https://img.shields.io/badge/status-early%20version-yellow.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-> **Status:** design stage. There is no working code yet. This page describes what we are building and what the first version must do.
+> **Status:** the first version checks domains from the command line and remembers earlier readings. It does not run by itself, send alerts or watch certificates yet.
 
 ## Contents
 
-[Problem](#the-problem) · [Solution](#the-solution) · [What it watches](#what-it-will-watch) · [How it will work](#how-it-will-work) · [Try it by hand](#try-the-idea-by-hand) · [Roadmap](#roadmap) · [Contributing](#contributing)
+[Problem](#the-problem) · [Solution](#the-solution) · [Quick start](#quick-start) · [What it watches](#what-it-watches) · [How it works](#how-it-works) · [Roadmap](#roadmap) · [Contributing](#contributing)
 
 ## The problem
 
@@ -20,93 +20,143 @@ Stellar has an extra reason to care. Projects publish a file called [`stellar.to
 
 ## The solution
 
-`domainwarden` will save what a project's address looks like on a normal day, look again regularly, and report what changed. Every report will show the old value, the new value and when each was seen.
+`domainwarden` saves what a project's address looks like on a normal day, looks again when you run it, and reports what changed. Every change shows the old value and the new one.
 
-It will not claim that a site was hacked. Projects change their settings for good reasons all the time. The job is to make sure that somebody who knows the project looks quickly.
+It does not claim that a site was hacked. Projects change their settings for good reasons all the time. The job is to make sure that somebody who knows the project looks quickly.
 
-## What it will watch
+## Quick start
+
+You need [Go](https://go.dev/dl/) 1.25 or newer. No account or key is needed.
+
+```bash
+git clone https://github.com/domainwarden/domainwarden
+cd domainwarden
+go run ./cmd/domainwarden check --sample
+```
+
+`--sample` shows an invented change, offline:
+
+```text
+example.org (checked 2026-12-02 08:00 UTC)
+  urgent: name servers
+    whoever controls the name servers controls the whole address
+    before  ns1.example-host.net, ns2.example-host.net
+    now     ns1.unknown-host.example, ns2.unknown-host.example
+  notice: addresses
+    visitors now reach completely different computers
+    before  192.0.2.10, 192.0.2.11
+    now     203.0.113.77
+  could not check: stellar.toml
+    the site answered 503 Service Unavailable
+```
+
+To watch real domains, run this today and again tomorrow:
+
+```bash
+go run ./cmd/domainwarden check --list domains.txt
+```
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `domainwarden check <domain>...` | Reads each domain, compares it with the last good reading and saves it |
+| `domainwarden check --list domains.txt` | The same, for every domain in a file |
+| `domainwarden compare <old.json> <new.json>` | Compares two saved snapshots, offline |
+
+Add `--json` for output another program can read. `--dir` chooses where snapshots are kept; the default is `history/`. Flags go before domain names.
+
+### Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Finished; nothing changed |
+| 1 | At least one change was found |
+| 2 | Wrong usage, or something could not be checked |
+
+## What it watches
 
 | Record | Why it matters |
 |---|---|
 | Name servers | Whoever controls them controls everything else |
 | Address records | They decide which computer visitors reach |
-| Certificates | A new one from an unusual issuer can be an early sign |
 | `stellar.toml` | It tells wallets which accounts to trust |
 
-## How it will work
+Certificates are planned: a new one from an unusual issuer can be an early sign.
+
+## How it works
 
 ```mermaid
 sequenceDiagram
-    participant S as Schedule
+    participant S as You
     participant R as recorder
     participant H as history
     participant C as comparer
-    participant P as Project contact
     S->>R: check example.org
     R->>R: read public records
+    H->>C: last good reading
+    R->>C: current reading
     R->>H: save what was seen
-    H->>C: previous and current
     alt nothing changed
-        C-->>S: done
+        C-->>S: no change
     else something changed
-        C->>P: old value, new value, time
+        C-->>S: old value, new value, level
     end
 ```
 
 | Part | Job | Input | Output |
 |---|---|---|---|
 | `recorder` | Read public records for one address | Web address | A dated snapshot |
-| `history` | Keep snapshots | Snapshot | Earlier snapshots |
+| `history` | Keep snapshots as files | Snapshot | The last good reading |
 | `comparer` | Find changes, without using the network | Two snapshots | A list of changes with a level |
 | `report` | Print the answer | Changes | Text or JSON |
 
 ### Decisions and why
 
+- **Compare with the last *good* reading.** If a change happens while a lookup is failing, comparing only with the latest reading would miss it. A test covers this.
 - **Compare with the project's own past.** There is no universal "correct" setting, so the last known good state is the most useful reference.
 - **Rank changes.** New name servers deserve a call today. A renewed certificate usually does not. If everything is urgent, people stop reading.
 - **Ask more than one resolver.** Large sites give different answers in different places. A single answer would cause false alarms.
 - **A failed lookup is not a change.** It is reported as "could not check".
 
-## Try the idea by hand
+## What works and what does not
 
-These commands show the records for any address. All of them are public:
+| Works now | Not yet |
+|---|---|
+| Name servers, addresses and `stellar.toml` | Certificates |
+| Three levels: urgent, notice, quiet | Comparing `stellar.toml` field by field |
+| History on your own computer | Running on a schedule |
+| Text and JSON output | Sending alerts |
 
-```bash
-dig +short NS stellar.org
-dig +short A stellar.org
-curl -s https://stellar.org/.well-known/stellar.toml | sha256sum
-```
-
-Run them today and again next week. `domainwarden` will do this for many projects, remember the answers and explain the difference.
-
-## First version
-
-It is finished when all of these are true:
-
-- [ ] One command saves a snapshot of one address.
-- [ ] A second command lists what changed between two snapshots.
-- [ ] Tests cover a real change, no change, records in a different order, and a failed lookup.
-- [ ] It runs on saved data without a network.
-- [ ] Ten projects can be listed in a settings file.
-
-Planned layout:
+## Project structure
 
 ```text
-cmd/domainwarden/     command line
-internal/recorder/    read public records
-internal/history/     save and load snapshots
-internal/comparer/    find and rank changes
+cmd/domainwarden/     command line and exit codes
+internal/snapshot/    what a reading looks like
+internal/recorder/    reads public records
+internal/history/     saves and loads readings
+internal/comparer/    finds changes and gives each a level (no network)
 internal/report/      text and JSON
-testdata/             saved snapshots
+internal/sample/      an invented change
+domains.txt           example list of domains
 ```
 
-Planned language: Go, whose standard library already covers name lookups, certificates and web requests.
+The code uses only Go's standard library.
+
+## Tests
+
+```bash
+go vet ./...
+go test -race ./...
+```
+
+Tests use fake name servers and a local web server. On `main`, GitHub also reads the real records of `stellar.org`.
 
 ## Roadmap
 
 | Stage | Work |
 |---|---|
-| 1. One address | Name servers and address records, before and after |
+| 1. One address (done) | Name servers, addresses and `stellar.toml`, before and after |
 | 2. Stellar records | Compare `stellar.toml` field by field |
 | 3. Certificates | Watch public certificate logs |
 | 4. Keep watch | Schedule and [alerts](https://github.com/domainwarden/alerts) |
