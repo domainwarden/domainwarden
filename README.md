@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/domainwarden/domainwarden/actions/workflows/ci.yml/badge.svg)](https://github.com/domainwarden/domainwarden/actions/workflows/ci.yml) ![Status](https://img.shields.io/badge/status-early%20version-yellow.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-> **Status:** the first version checks domains from the command line and remembers earlier readings. It does not run by itself or watch certificates yet. The [website](https://github.com/domainwarden/web) and [alerts](https://github.com/domainwarden/alerts) are built but not running anywhere.
+> **Status:** the first version checks domains from the command line and remembers earlier readings. It does not watch certificates yet. Ten addresses are checked every six hours, and the results are online at **[domainwarden.github.io/web](https://domainwarden.github.io/web/)**. The [alerts](https://github.com/domainwarden/alerts) are built but not running anywhere.
 
 ## Contents
 
@@ -133,7 +133,7 @@ sequenceDiagram
 |---|---|
 | Name servers, addresses and `stellar.toml` | Certificates |
 | Three levels: urgent, notice, quiet | Comparing `stellar.toml` field by field |
-| History on your own computer | Running on a schedule |
+| History on your own computer | A ready-made schedule for your own project |
 | Text and JSON output, which [alerts](https://github.com/domainwarden/alerts) can read | Watching mail records |
 
 ## Project structure
