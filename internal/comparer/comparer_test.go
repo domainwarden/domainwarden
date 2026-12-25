@@ -25,6 +25,11 @@ func TestCompare(t *testing.T) {
 		{"new name servers", snapshot.NameServers, vals("a", "b"), vals("a", "c"), Urgent},
 		{"one address moved", snapshot.Addresses, vals("1", "2"), vals("2", "3"), Quiet},
 		{"all addresses moved", snapshot.Addresses, vals("1", "2"), vals("3"), Notice},
+		// Seen on 25 December 2026: a host answered with other neighbours 20 minutes later.
+		{"neighbours of a large host", snapshot.Addresses, vals("216.150.1.1", "216.150.16.1"), vals("216.150.1.129", "216.150.16.193"), Quiet},
+		{"another host", snapshot.Addresses, vals("216.150.1.1"), vals("185.199.108.153"), Notice},
+		{"neighbours with IPv6", snapshot.Addresses, vals("2606:4700::1"), vals("2606:4700:10::2"), Quiet},
+		{"another host with IPv6", snapshot.Addresses, vals("2606:4700::1"), vals("2a00:1450::1"), Notice},
 		{"no address left", snapshot.Addresses, vals("1"), vals(), Notice},
 		{"file changed", snapshot.StellarTOML, vals("x"), vals("y"), Notice},
 		{"file removed", snapshot.StellarTOML, vals("x"), vals(), Notice},

@@ -3,6 +3,7 @@
 package comparer
 
 import (
+	"net/netip"
 	"slices"
 
 	"github.com/domainwarden/domainwarden/internal/snapshot"
@@ -71,6 +72,9 @@ func judge(kind snapshot.Kind, before, after []string) (Level, string) {
 		if overlaps(before, after) {
 			return Quiet, "some addresses stayed the same, which is normal for large sites"
 		}
+		if sameNetwork(before, after) {
+			return Quiet, "the addresses are different, but in the same part of the internet as before, which is normal for large hosts"
+		}
 		return Notice, "visitors now reach completely different computers"
 	}
 }
@@ -80,6 +84,35 @@ func sameSet(a, b []string) bool {
 	slices.Sort(a)
 	slices.Sort(b)
 	return slices.Equal(slices.Compact(a), slices.Compact(b))
+}
+
+// sameNetwork is true if an address has a neighbour on the other side. Large
+// hosts give out a few addresses at a time from one block, so the answer can
+// change every few minutes although nothing was moved. The price is that a move
+// inside one host is only a quiet change.
+func sameNetwork(a, b []string) bool {
+	return slices.ContainsFunc(a, func(v string) bool {
+		n, ok := network(v)
+		return ok && slices.ContainsFunc(b, func(w string) bool {
+			m, ok := network(w)
+			return ok && n == m
+		})
+	})
+}
+
+// network is the block of an address: the first two of four numbers for IPv4,
+// and the first 32 bits for IPv6.
+func network(address string) (netip.Prefix, bool) {
+	ip, err := netip.ParseAddr(address)
+	if err != nil {
+		return netip.Prefix{}, false
+	}
+	bits := 32
+	if ip.Is4() {
+		bits = 16
+	}
+	p, err := ip.Prefix(bits)
+	return p, err == nil
 }
 
 func overlaps(a, b []string) bool {

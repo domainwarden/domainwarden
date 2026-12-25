@@ -125,6 +125,7 @@ sequenceDiagram
 - **Compare with the project's own past.** There is no universal "correct" setting, so the last known good state is the most useful reference.
 - **Rank changes.** New name servers deserve a call today. A renewed certificate usually does not. If everything is urgent, people stop reading.
 - **Ask more than one resolver.** Large sites give different answers in different places. A single answer would cause false alarms.
+- **Neighbouring addresses are a quiet change.** Large hosts give out different addresses from one block every few minutes. The price is that a move inside one host is not reported loudly. The name servers and `stellar.toml` still are.
 - **A failed lookup is not a change.** It is reported as "could not check".
 
 ## What works and what does not
