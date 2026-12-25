@@ -2,7 +2,7 @@
 
 **Notices when the web address of a Stellar project changes in a way that could mean it was hijacked.**
 
-[![CI](https://github.com/domainwarden/domainwarden/actions/workflows/ci.yml/badge.svg)](https://github.com/domainwarden/domainwarden/actions/workflows/ci.yml) ![Status](https://img.shields.io/badge/status-early%20version-yellow.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![CI](https://github.com/domainwarden/domainwarden/actions/workflows/ci.yml/badge.svg)](https://github.com/domainwarden/domainwarden/actions/workflows/ci.yml) [![Malware check](https://github.com/domainwarden/domainwarden/actions/workflows/malware.yml/badge.svg)](https://github.com/domainwarden/domainwarden/actions/workflows/malware.yml) ![Status](https://img.shields.io/badge/status-early%20version-yellow.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 > **Status:** the first version checks domains from the command line and remembers earlier readings. It does not watch certificates yet. Ten addresses are checked every six hours, and the results are online at **[domainwarden.github.io/web](https://domainwarden.github.io/web/)**. The [alerts](https://github.com/domainwarden/alerts) are built but not running anywhere.
 
