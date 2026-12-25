@@ -2,9 +2,9 @@
 
 **Notices when the web address of a Stellar project changes in a way that could mean it was hijacked.**
 
-![Status](https://img.shields.io/badge/status-early%20version-yellow.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![CI](https://github.com/domainwarden/domainwarden/actions/workflows/ci.yml/badge.svg)](https://github.com/domainwarden/domainwarden/actions/workflows/ci.yml) ![Status](https://img.shields.io/badge/status-early%20version-yellow.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-> **Status:** the first version checks domains from the command line and remembers earlier readings. It does not run by itself, send alerts or watch certificates yet.
+> **Status:** the first version checks domains from the command line and remembers earlier readings. It does not run by itself or watch certificates yet. The [website](https://github.com/domainwarden/web) and [alerts](https://github.com/domainwarden/alerts) are built but not running anywhere.
 
 ## Contents
 
@@ -23,6 +23,14 @@ Stellar has an extra reason to care. Projects publish a file called [`stellar.to
 `domainwarden` saves what a project's address looks like on a normal day, looks again when you run it, and reports what changed. Every change shows the old value and the new one.
 
 It does not claim that a site was hacked. Projects change their settings for good reasons all the time. The job is to make sure that somebody who knows the project looks quickly.
+
+## Who it is for
+
+| Person | Question it answers |
+|---|---|
+| Project team | Did our own web address change, and was it us? |
+| Wallet | Did a site we link to change hands or change its `stellar.toml`? |
+| Security researcher | What did this address look like before the incident? |
 
 ## Quick start
 
@@ -126,7 +134,7 @@ sequenceDiagram
 | Name servers, addresses and `stellar.toml` | Certificates |
 | Three levels: urgent, notice, quiet | Comparing `stellar.toml` field by field |
 | History on your own computer | Running on a schedule |
-| Text and JSON output | Sending alerts |
+| Text and JSON output, which [alerts](https://github.com/domainwarden/alerts) can read | Watching mail records |
 
 ## Project structure
 
@@ -142,6 +150,8 @@ domains.txt           example list of domains
 ```
 
 The code uses only Go's standard library.
+
+[docs/architecture.md](docs/architecture.md) explains how the parts work together, what happens when something fails, and which files to change for common tasks.
 
 ## Tests
 
